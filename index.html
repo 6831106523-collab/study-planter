@@ -1,0 +1,4198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>Study Planner</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f6f7fb;
+      color: #202735;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .header {
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #202735;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+    }
+
+    .title-box h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .title-box p {
+      margin: 3px 0 0;
+      color: #8a91a0;
+      font-size: 13px;
+    }
+
+    .today-btn {
+      border: none;
+      background: #eef1f7;
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* =========================
+       EXAM COUNTDOWN
+    ========================= */
+
+    .countdown-section {
+      max-width: 1400px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+    }
+
+    .countdown-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .countdown-list {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+    }
+
+    .countdown-card {
+      min-width: 205px;
+      background: white;
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 3px 14px rgba(30, 40, 60, 0.06);
+      border: 1px solid #eceef3;
+    }
+
+    .countdown-card.exam-soon {
+      border: 2px solid #ff6b6b;
+    }
+
+    .countdown-date {
+      font-size: 12px;
+      color: #858c9b;
+    }
+
+    .countdown-name {
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    .countdown-number {
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    /* =========================
+       MAIN
+    ========================= */
+
+    .main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .calendar-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      border-radius: 18px 18px 0 0;
+      padding: 15px 18px;
+      border: 1px solid #e6e8ee;
+      gap: 15px;
+    }
+
+    .month-title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-buttons button {
+      border: none;
+      background: #eef1f7;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .add-btn {
+      border: none;
+      background: #202735;
+      color: white;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    /* =========================
+       CALENDAR
+    ========================= */
+
+    .calendar {
+      background: white;
+      border: 1px solid #e6e8ee;
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      overflow: hidden;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #fafbfc;
+      border-bottom: 1px solid #e4e6ec;
+    }
+
+    .weekday {
+      text-align: center;
+      padding: 12px 5px;
+      font-weight: 700;
+      color: #747b8b;
+      font-size: 13px;
+      border-right: 1px solid #e7e9ee;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .day {
+      min-height: 180px;
+      padding: 8px;
+      border-right: 1px solid #e7e9ee;
+      border-bottom: 1px solid #e7e9ee;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day.other-month {
+      background: #fafbfc;
+    }
+
+    .day.today {
+      box-shadow: inset 0 0 0 3px #202735;
+    }
+
+    .day-number {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 27px;
+      height: 27px;
+    }
+
+    .today .day-number {
+      background: #202735;
+      color: white;
+      border-radius: 50%;
+    }
+
+    /* =========================
+       TASK CARD
+    ========================= */
+
+    .task {
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 7px;
+      position: relative;
+      border: 2px solid transparent;
+      transition: 0.15s;
+    }
+
+    .task.study {
+      cursor: pointer;
+    }
+
+    .task:hover {
+      transform: translateY(-1px);
+    }
+
+    .task.overdue {
+      border-color: #e85d5d !important;
+      background: #ffe0e0 !important;
+    }
+
+    .task.completed {
+      opacity: 0.55;
+    }
+
+    .task.completed .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 25px;
+      height: 25px;
+      min-width: 25px;
+      background: white;
+      border: 3px solid #9298a3;
+      border-radius: 8px;
+      position: relative;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .check:checked {
+      background: #202735;
+      border-color: #202735;
+    }
+
+    .check:checked::after {
+      content: "✓";
+      color: white;
+      font-size: 17px;
+      font-weight: 800;
+      position: absolute;
+      left: 3px;
+      top: -1px;
+    }
+
+    .task-info {
+      min-width: 0;
+    }
+
+    .task-time {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .task-title {
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.2;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .task-note {
+      font-size: 10px;
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    .class-label {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.65);
+      font-weight: 700;
+    }
+
+    /* =========================
+       SUBJECT COLORS
+    ========================= */
+
+    .color-org {
+      background: #ffe5d8;
+      color: #a95127;
+    }
+
+    .color-gen {
+      background: #dce9ff;
+      color: #285ca6;
+    }
+
+    .color-eco {
+      background: #fff0b8;
+      color: #876d13;
+    }
+
+    .color-comp {
+      background: #e7ddff;
+      color: #6948aa;
+    }
+
+    .color-gened {
+      background: #ffdcef;
+      color: #a93672;
+    }
+
+    .color-lab {
+      background: #fff1b9;
+      color: #806719;
+    }
+
+    .color-other {
+      background: #e9edf3;
+      color: #596273;
+    }
+
+    .color-exercise {
+      background: #d9f2df;
+      color: #1e7a3d;
+    }
+
+    /* =========================
+       MODAL
+    ========================= */
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 35, 0.45);
+      z-index: 100;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      width: min(600px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 70px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .close-btn {
+      border: none;
+      background: #eef1f5;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      border: 1px solid #d9dce4;
+      border-radius: 11px;
+      padding: 11px 12px;
+      outline: none;
+      background: white;
+    }
+
+    .form-group textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .modal-actions-left,
+    .modal-actions-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-weight: 700;
+    }
+
+    .btn-save {
+      background: #202735;
+      color: white;
+    }
+
+    .btn-cancel {
+      background: #eef1f5;
+    }
+
+    .btn-delete {
+      background: #ffe1e1;
+      color: #bd3535;
+    }
+
+    /* =========================
+       DAY DETAIL
+    ========================= */
+
+    .day-detail {
+      margin-top: 20px;
+      background: white;
+      border: 1px solid #e6e8ee;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .day-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .day-detail-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8f9fb;
+      margin-bottom: 7px;
+    }
+
+    .detail-item button {
+      margin-left: auto;
+      border: none;
+      background: #e9edf3;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =========================
+       LOADING
+    ========================= */
+
+    .loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.75);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .loading.show {
+      display: flex;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 25px;
+      transform: translateX(-50%) translateY(100px);
+      background: #202735;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 12px;
+      opacity: 0;
+      transition: 0.25s;
+      z-index: 300;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================
+       MOBILE / IPAD
+    ========================= */
+
+    @media (max-width: 900px) {
+
+      .header {
+        padding: 14px;
+      }
+
+      .main {
+        padding: 10px;
+      }
+
+      .countdown-section {
+        padding: 0 10px;
+      }
+
+      .day {
+        min-height: 145px;
+        padding: 5px;
+      }
+
+      .task {
+        padding: 7px;
+        border-radius: 10px;
+      }
+
+      .task-title {
+        font-size: 11px;
+      }
+
+      .task-time {
+        font-size: 9px;
+      }
+
+      .check {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+      }
+
+      .calendar-toolbar {
+        flex-wrap: wrap;
+      }
+
+      .month-title {
+        font-size: 19px;
+      }
+    }
+
+    @media (max-width: 600px) {
+
+      .title-box h1 {
+        font-size: 18px;
+      }
+
+      .title-box p {
+        display: none;
+      }
+
+      .today-btn {
+        font-size: 12px;
+      }
+
+      .weekday {
+        font-size: 10px;
+      }
+
+      .day {
+        min-height: 125px;
+      }
+
+      .day-number {
+        font-size: 12px;
+        min-width: 23px;
+        height: 23px;
+      }
+
+      .task {
+        padding: 5px;
+      }
+
+      .task-row {
+        gap: 4px;
+      }
+
+      .check {
+        width: 19px;
+        height: 19px;
+        min-width: 19px;
+        border-width: 2px;
+      }
+
+      .check:checked::after {
+        font-size: 13px;
+        left: 2px;
+        top: -2px;
+      }
+
+      .task-title {
+        font-size: 9px;
+      }
+
+      .task-time {
+        font-size: 8px;
+      }
+
+      .class-label {
+        display: none;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+
+<body>
+
+  <!-- =========================
+       HEADER
+  ========================= -->
+
+  <header class="header">
+
+    <div class="header-inner">
+
+      <div class="logo-title">
+
+        <div class="logo">
+          📚
+        </div>
+
+        <div class="title-box">
+          <h1>Study Planner</h1>
+          <p>Midterm Planner • 15 Aug – 25 Sep 2026</p>
+        </div>
+
+      </div>
+
+      <button
+        class="today-btn"
+        onclick="goToday()">
+        วันนี้
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- =========================
+       COUNTDOWN
+  ========================= -->
+
+  <section class="countdown-section">
+
+    <div class="countdown-title">
+      ⏳ Countdown วันสอบ
+    </div>
+
+    <div
+      class="countdown-list"
+      id="countdownList">
+    </div>
+
+  </section>
+
+
+  <!-- =========================
+       MAIN
+  ========================= -->
+
+  <main class="main">
+
+    <div class="calendar-toolbar">
+
+      <div class="nav-buttons">
+
+        <button onclick="changeMonth(-1)">
+          ‹
+        </button>
+
+        <button onclick="changeMonth(1)">
+          ›
+        </button>
+
+      </div>
+
+      <div
+        class="month-title"
+        id="monthTitle">
+      </div>
+
+      <button
+        class="add-btn"
+        onclick="openAddModal()">
+        ＋ เพิ่มงาน
+      </button>
+
+    </div>
+
+
+    <div class="calendar">
+
+      <div class="weekdays">
+
+        <div class="weekday">อาทิตย์</div>
+        <div class="weekday">จันทร์</div>
+        <div class="weekday">อังคาร</div>
+        <div class="weekday">พุธ</div>
+        <div class="weekday">พฤหัส</div>
+        <div class="weekday">ศุกร์</div>
+        <div class="weekday">เสาร์</div>
+
+      </div>
+
+      <div
+        class="days-grid"
+        id="calendarGrid">
+      </div>
+
+    </div>
+
+
+    <!-- DAY DETAIL -->
+
+    <div
+      class="day-detail"
+      id="dayDetail"
+      style="display:none;">
+    </div>
+
+  </main>
+
+
+  <!-- =========================
+       EDIT MODAL
+  ========================= -->
+
+  <div
+    class="modal-backdrop"
+    id="modalBackdrop">
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <h2 id="modalTitle">
+          แก้ไขงาน
+        </h2>
+
+        <button
+          class="close-btn"
+          onclick="closeModal()">
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          ชื่องาน / วิชา
+        </label>
+
+        <input
+          id="inputTitle"
+          type="text"
+          placeholder="เช่น Gen Gen - ทำโจทย์">
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>
+            วันที่
+          </label>
+
+          <input
+            id="inputDate"
+            type="date">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            เวลา
+          </label>
+
+          <input
+            id="inputTime"
+            type="text"
+            placeholder="เช่น 10:00–11:30">
+
+        </div>
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>
+            ประเภท
+          </label>
+
+          <select id="inputType">
+
+            <option value="study">
+              📖 อ่านเอง / งาน
+            </option>
+
+            <option value="class">
+              🏫 ตารางเรียน
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            สีวิชา
+          </label>
+
+          <select id="inputColor">
+
+            <option value="org">
+              🧪 Org Chem
+            </option>
+
+            <option value="gen">
+              🧬 Gen Gen
+            </option>
+
+            <option value="eco">
+              🌱 Ecology
+            </option>
+
+            <option value="comp">
+              💻 Com Prog
+            </option>
+
+            <option value="gened">
+              🩷 Gen Ed
+            </option>
+
+            <option value="lab">
+              🔬 Lab
+            </option>
+
+            <option value="other">
+              📚 อื่น ๆ
+            </option>
+
+            <option value="exercise">
+              🏃 ออกกำลังกาย
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Note
+        </label>
+
+        <textarea
+          id="inputNote"
+          placeholder="เขียนรายละเอียดเพิ่มเติม...">
+        </textarea>
+
+      </div>
+
+
+      <div class="modal-actions">
+
+        <div class="modal-actions-left">
+
+          <button
+            class="btn btn-delete"
+            id="deleteBtn"
+            onclick="deleteCurrentTask()">
+            🗑️ ลบ
+          </button>
+
+        </div>
+
+
+        <div class="modal-actions-right">
+
+          <button
+            class="btn btn-cancel"
+            onclick="closeModal()">
+            ยกเลิก
+          </button>
+
+          <button
+            class="btn btn-save"
+            onclick="saveCurrentTask()">
+            💾 บันทึก
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- LOADING -->
+
+  <div
+    class="loading"
+    id="loading">
+    กำลังบันทึก...
+  </div>
+
+
+  <!-- TOAST -->
+
+  <div
+    class="toast"
+    id="toast">
+  </div>
+
+
+<script>
+
+  /* =====================================================
+     DATA
+  ===================================================== */
+
+  let tasks = [];
+
+  let currentMonth =
+    new Date(2026, 7, 1);
+
+  let editingId = null;
+
+  let selectedDate = null;
+
+  const STORAGE_KEY = "study-planner-tasks";
+
+
+  /* =====================================================
+     EXAMS
+  ===================================================== */
+
+  const exams = [
+
+    {
+      date: "2026-09-17",
+      name: "สุขภาพ (Gen Ed) + Eco Lab"
+    },
+
+    {
+      date: "2026-09-22",
+      name: "Gen Gen + Gen Gen Lab"
+    },
+
+    {
+      date: "2026-09-23",
+      name: "Com Prog"
+    },
+
+    {
+      date: "2026-09-24",
+      name: "Ecology"
+    },
+
+    {
+      date: "2026-09-25",
+      name: "Org Chem I"
+    }
+
+  ];
+
+
+  /* =====================================================
+     INITIAL STUDY PLAN
+  ===================================================== */
+
+  function createInitialTasks() {
+
+    const data = [];
+
+
+    function add(
+      date,
+      title,
+      time,
+      color,
+      type = "study",
+      note = ""
+    ) {
+
+      data.push({
+
+        id:
+          date +
+          "-" +
+          data.length,
+
+        date,
+
+        title,
+
+        time,
+
+        note,
+
+        completed: false,
+
+        color,
+
+        type
+
+      });
+
+    }
+
+
+    /* =========================
+       15 AUG
+    ========================= */
+
+    add(
+      "2026-08-15",
+      "Gen Gen",
+      "10:00–11:30",
+      "gen"
+    );
+
+    add(
+      "2026-08-15",
+      "Eco Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-15",
+      "Com Prog",
+      "16:00–17:00",
+      "comp"
+    );
+
+    add(
+      "2026-08-15",
+      "Review all subjects",
+      "20:00–21:00",
+      "other",
+      "study",
+      "ทบทวนภาพรวมทุกวิชา และเช็กว่าตอนนี้ตามเนื้อหาถึงไหนแล้ว"
+    );
+
+
+    /* =========================
+       16 AUG
+    ========================= */
+
+    add(
+      "2026-08-16",
+      "Gen Gen Lab",
+      "10:00–11:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-16",
+      "Org Chem Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-16",
+      "Gen Gen",
+      "16:00–17:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-16",
+      "Prepare notes",
+      "20:00–21:00",
+      "other",
+      "study",
+      "จัดระเบียบสรุป/โน้ตที่มีอยู่ให้เป็นหมวดหมู่ตามวิชา เตรียมพร้อมก่อนเปิดเทอมเข้มข้น"
+    );
+
+
+    /* =========================
+       WEEK 17–23
+    ========================= */
+
+    addClassWeek(data, "2026-08-17");
+
+    add(
+      "2026-08-17",
+      "Review Gen Gen Lab",
+      "16:30–18:00",
+      "lab"
+    );
+
+    add(
+      "2026-08-19",
+      "Gen Gen — calculations",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-19",
+      "Org Chem — ฝึกเขียนตอบ (จุดอ่อน)",
+      "20:30–21:00",
+      "org"
+    );
+
+    add(
+      "2026-08-19",
+      "🏃 วิ่ง (จุฬาฟิตเนส/สวนลุม)",
+      "15:00–16:15",
+      "exercise",
+      "study",
+      "รวมเวลาเดินทาง วิ่งจริง 30-60 นาที"
+    );
+
+    add(
+      "2026-08-21",
+      "Com Prog — ฝึกเขียนโค้ดเพิ่ม",
+      "16:30–18:00",
+      "comp"
+    );
+
+    add(
+      "2026-08-21",
+      "Eco — start reading",
+      "20:30–21:00",
+      "eco"
+    );
+
+
+    add(
+      "2026-08-22",
+      "Gen Gen",
+      "10:00–11:30",
+      "gen"
+    );
+
+    add(
+      "2026-08-22",
+      "Eco Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-22",
+      "Org Chem",
+      "16:00–17:00",
+      "org"
+    );
+
+    add(
+      "2026-08-22",
+      "Gen Gen — review mistakes",
+      "20:00–21:00",
+      "gen"
+    );
+
+
+    add(
+      "2026-08-23",
+      "Gen Gen Lab",
+      "10:00–11:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-23",
+      "Org Chem Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-23",
+      "Gen Gen",
+      "16:00–17:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-23",
+      "Prepare next week",
+      "20:00–21:00",
+      "other",
+      "study",
+      "เช็กตารางสัปดาห์หน้า เตรียมอุปกรณ์/หนังสือให้พร้อม และดูว่าวิชาไหนตามไม่ทันบ้าง"
+    );
+
+
+    /* =========================
+       WEEK 24–30
+    ========================= */
+
+    addClassWeek(data, "2026-08-24");
+
+    add(
+      "2026-08-24",
+      "Gen Gen — practice",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-26",
+      "Gen Gen — calculations",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-26",
+      "Eco — 1 chapter",
+      "20:30–21:00",
+      "eco"
+    );
+
+    add(
+      "2026-08-26",
+      "🏃 วิ่ง (จุฬาฟิตเนส/สวนลุม)",
+      "15:00–16:15",
+      "exercise",
+      "study",
+      "รวมเวลาเดินทาง วิ่งจริง 30-60 นาที"
+    );
+
+    add(
+      "2026-08-27",
+      "❓ ถามอาจารย์/รุ่นพี่ format ข้อสอบ Eco Lab",
+      "20:30–21:00",
+      "lab",
+      "study",
+      "ยังไม่รู้ว่าสอบเป็นข้อเขียนหรือลงมือทำจริง เช็กให้ชัดก่อนเข้าสัปดาห์ซ้อมหนัก"
+    );
+
+    add(
+      "2026-08-28",
+      "Gen Gen — practice",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-28",
+      "Org Chem — ฝึกเขียนโครงสร้างตอบคำถาม",
+      "20:30–21:00",
+      "org"
+    );
+
+
+    add(
+      "2026-08-29",
+      "Gen Gen — reading",
+      "10:00–11:30",
+      "gen"
+    );
+
+    add(
+      "2026-08-29",
+      "Gen Gen — problems",
+      "13:00–14:30",
+      "gen"
+    );
+
+    add(
+      "2026-08-29",
+      "Com Prog",
+      "16:00–17:00",
+      "comp"
+    );
+
+    add(
+      "2026-08-29",
+      "Gen Gen — mistakes",
+      "20:00–21:00",
+      "gen"
+    );
+
+
+    add(
+      "2026-08-30",
+      "Gen Gen Lab",
+      "10:00–11:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-30",
+      "Org Chem Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-08-30",
+      "Eco",
+      "16:00–17:00",
+      "eco"
+    );
+
+    add(
+      "2026-08-30",
+      "Prepare intensive week",
+      "20:00–21:00",
+      "other",
+      "study",
+      "สัปดาห์หน้าเริ่มอ่านหนักขึ้น เช็กว่าวิชาไหนยังตามไม่ทัน จัดลำดับความสำคัญ เตรียมสรุป/โจทย์ที่จะใช้ซ้อม"
+    );
+
+
+    /* =========================
+       WEEK 31 AUG – 6 SEP
+    ========================= */
+
+    addClassWeek(data, "2026-08-31");
+
+    add(
+      "2026-08-31",
+      "Gen Gen — intensive calculations",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-08-31",
+      "Gen Gen Lab — memorize",
+      "19:30–21:00",
+      "lab"
+    );
+
+
+    add(
+      "2026-09-02",
+      "Gen Gen — problems",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-09-02",
+      "🏃 วิ่ง (จุฬาฟิตเนส/สวนลุม)",
+      "15:00–16:15",
+      "exercise",
+      "study",
+      "รวมเวลาเดินทาง วิ่งจริง 30-60 นาที"
+    );
+
+
+    add(
+      "2026-09-03",
+      "Eco — reading",
+      "16:30–18:00",
+      "eco"
+    );
+
+    add(
+      "2026-09-03",
+      "Org Chem — ฝึกเขียนโครงสร้างเพิ่ม (จุดอ่อน)",
+      "19:30–21:00",
+      "org"
+    );
+
+
+    add(
+      "2026-09-04",
+      "Gen Gen — large problem set",
+      "13:00–15:00",
+      "gen"
+    );
+
+    add(
+      "2026-09-04",
+      "Com Prog — coding",
+      "16:30–18:00",
+      "comp"
+    );
+
+
+    add(
+      "2026-09-05",
+      "Eco Lab",
+      "10:00–11:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-05",
+      "สุขภาพ (Gen Ed) — ทบทวน",
+      "13:00–14:30",
+      "gened"
+    );
+
+    add(
+      "2026-09-05",
+      "Gen Gen",
+      "16:00–17:00",
+      "gen"
+    );
+
+    add(
+      "2026-09-05",
+      "Eco Lab — weak points",
+      "20:00–21:00",
+      "lab"
+    );
+
+
+    add(
+      "2026-09-06",
+      "Gen Gen Lab",
+      "10:00–11:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-06",
+      "Org Chem Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-06",
+      "Eco",
+      "16:00–17:00",
+      "eco"
+    );
+
+    add(
+      "2026-09-06",
+      "Check readiness",
+      "20:00–21:00",
+      "other",
+      "study",
+      "ลองประเมินตัวเองแต่ละวิชาว่าพร้อมกี่ % แล้ว วิชาไหนอ่อนสุดให้เพิ่มเวลาซ้อมสัปดาห์หน้า"
+    );
+
+
+    /* =========================
+       7–13 SEP
+    ========================= */
+
+    add(
+      "2026-09-07",
+      "สุขภาพ (Gen Ed) — ทบทวน",
+      "16:30–18:00",
+      "gened"
+    );
+
+    add(
+      "2026-09-07",
+      "Gen Gen — problems",
+      "19:30–21:00",
+      "gen"
+    );
+
+
+    add(
+      "2026-09-08",
+      "Eco Lab — review",
+      "16:30–18:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-08",
+      "Org Chem — ฝึกเขียนโจทย์เก่า",
+      "19:30–21:00",
+      "org"
+    );
+
+
+    add(
+      "2026-09-09",
+      "Eco Lab — intensive",
+      "13:00–15:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-09",
+      "🏃 วิ่ง (จุฬาฟิตเนส/สวนลุม)",
+      "15:00–16:15",
+      "exercise",
+      "study",
+      "รวมเวลาเดินทาง วิ่งจริง 30-60 นาที"
+    );
+
+    add(
+      "2026-09-09",
+      "Com Prog — ฝึกโจทย์เก่า",
+      "16:30–18:00",
+      "comp"
+    );
+
+    add(
+      "2026-09-09",
+      "Eco Lab — exam questions",
+      "19:30–21:00",
+      "lab"
+    );
+
+
+    add(
+      "2026-09-10",
+      "Eco Lab — problems",
+      "16:30–18:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-10",
+      "สุขภาพ (Gen Ed) — self test",
+      "19:30–21:00",
+      "gened"
+    );
+
+
+    add(
+      "2026-09-11",
+      "Eco Lab — full review",
+      "13:00–15:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-11",
+      "Org Chem — ฝึกเขียนโจทย์เก่า",
+      "16:30–18:00",
+      "org"
+    );
+
+    add(
+      "2026-09-11",
+      "Gen Gen — light problems",
+      "19:30–21:00",
+      "gen"
+    );
+
+
+    add(
+      "2026-09-12",
+      "Gen Gen — ข้อสอบเก่า (ถ้าอาจารย์แจก)",
+      "10:00–11:30",
+      "gen"
+    );
+
+    add(
+      "2026-09-12",
+      "Eco Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-12",
+      "Gen Gen",
+      "16:00–17:00",
+      "gen"
+    );
+
+    add(
+      "2026-09-12",
+      "สุขภาพ (Gen Ed) — final review",
+      "20:00–21:00",
+      "gened"
+    );
+
+
+    add(
+      "2026-09-13",
+      "Eco Lab — final review",
+      "10:00–11:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-13",
+      "Eco Lab — final review",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-13",
+      "สุขภาพ (Gen Ed)",
+      "16:00–17:00",
+      "gened"
+    );
+
+    add(
+      "2026-09-13",
+      "พักผ่อน",
+      "20:00–21:00",
+      "other",
+      "study",
+      "คืนนี้ไม่ต้องอ่านหนัก"
+    );
+
+
+    /* =========================
+       14–16 SEP
+    ========================= */
+
+    add(
+      "2026-09-14",
+      "สุขภาพ (Gen Ed) — review all",
+      "10:00–12:00",
+      "gened"
+    );
+
+    add(
+      "2026-09-14",
+      "Eco Lab — procedures / results",
+      "13:00–15:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-14",
+      "Eco Lab — common questions",
+      "16:30–18:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-14",
+      "สุขภาพ (Gen Ed) — short review",
+      "19:30–21:00",
+      "gened"
+    );
+
+
+    add(
+      "2026-09-15",
+      "Eco Lab — 60%",
+      "10:00–12:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-15",
+      "สุขภาพ (Gen Ed) — 40%",
+      "13:00–15:00",
+      "gened"
+    );
+
+    add(
+      "2026-09-15",
+      "Eco Lab — important points",
+      "16:30–18:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-15",
+      "พักผ่อน",
+      "19:30–21:00",
+      "other"
+    );
+
+
+    add(
+      "2026-09-16",
+      "สุขภาพ (Gen Ed) — จุดหลุด",
+      "10:00–11:00",
+      "gened"
+    );
+
+    add(
+      "2026-09-16",
+      "Eco Lab — จุดหลุด",
+      "13:00–14:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-16",
+      "🏃 วิ่งเบาๆ ผ่อนคลาย (จุฬาฟิตเนส/สวนลุม)",
+      "15:00–16:15",
+      "exercise",
+      "study",
+      "วันก่อนสอบ วิ่งเบาๆ ช่วยผ่อนคลายก่อนเข้าสัปดาห์สอบ"
+    );
+
+    add(
+      "2026-09-16",
+      "เตรียมอุปกรณ์สอบ",
+      "16:30–17:00",
+      "other"
+    );
+
+    add(
+      "2026-09-16",
+      "นอนเร็ว",
+      "20:00–21:00",
+      "other"
+    );
+
+
+    /* =========================
+       17 SEP EXAM
+    ========================= */
+
+    add(
+      "2026-09-17",
+      "📝 สอบ สุขภาพ (Gen Ed) + Eco Lab",
+      "ตามเวลาสอบ",
+      "gened",
+      "study"
+    );
+
+
+    /* =========================
+       18–21 SEP
+    ========================= */
+
+    add(
+      "2026-09-18",
+      "Gen Gen Lab — memorize",
+      "13:00–15:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-18",
+      "Gen Gen — content",
+      "16:30–18:00",
+      "gen"
+    );
+
+    add(
+      "2026-09-18",
+      "Gen Gen — calculations",
+      "19:30–21:00",
+      "gen"
+    );
+
+    add(
+      "2026-09-18",
+      "Org Chem — ฝึกเขียนโจทย์เก่า (จุดอ่อน)",
+      "21:00–21:45",
+      "org"
+    );
+
+
+    add(
+      "2026-09-19",
+      "Gen Gen — problems",
+      "10:00–11:30",
+      "gen"
+    );
+
+    add(
+      "2026-09-19",
+      "Gen Gen Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-19",
+      "Com Prog",
+      "16:00–17:00",
+      "comp"
+    );
+
+    add(
+      "2026-09-19",
+      "Gen Gen — ข้อสอบเก่า / ทบทวนจุดผิด",
+      "20:00–21:00",
+      "gen"
+    );
+
+
+    add(
+      "2026-09-20",
+      "Gen Gen — old exams",
+      "10:00–11:30",
+      "gen"
+    );
+
+    add(
+      "2026-09-20",
+      "Gen Gen Lab",
+      "13:00–14:30",
+      "lab"
+    );
+
+    add(
+      "2026-09-20",
+      "Org Chem",
+      "16:00–17:00",
+      "org"
+    );
+
+    add(
+      "2026-09-20",
+      "Gen Gen — final check",
+      "20:00–21:00",
+      "gen"
+    );
+
+
+    add(
+      "2026-09-21",
+      "Org Chem I",
+      "08:00–09:00",
+      "org",
+      "class"
+    );
+
+    add(
+      "2026-09-21",
+      "Gen Genetic",
+      "09:00–10:00",
+      "gen",
+      "class"
+    );
+
+    add(
+      "2026-09-21",
+      "Com Prog",
+      "11:00–12:00",
+      "comp",
+      "class"
+    );
+
+    add(
+      "2026-09-21",
+      "Gen Genetics Lab",
+      "13:00–16:00",
+      "lab",
+      "class"
+    );
+
+    add(
+      "2026-09-21",
+      "Gen Gen Lab — final review",
+      "16:30–18:00",
+      "lab"
+    );
+
+    add(
+      "2026-09-21",
+      "Gen Gen — formulas + mistakes",
+      "19:30–21:00",
+      "gen"
+    );
+
+
+    /* =========================
+       22–25 SEP EXAMS
+    ========================= */
+
+    add(
+      "2026-09-22",
+      "📝 สอบ Gen Gen Lab + Gen Gen",
+      "ตามเวลาสอบ",
+      "gen",
+      "study"
+    );
+
+    add(
+      "2026-09-22",
+      "Com Prog — Syntax / If-Else",
+      "20:00–21:00",
+      "comp"
+    );
+
+
+    add(
+      "2026-09-23",
+      "📝 สอบ Com Prog",
+      "ตามเวลาสอบ",
+      "comp",
+      "study"
+    );
+
+    add(
+      "2026-09-23",
+      "Eco — intensive review",
+      "19:30–21:00",
+      "eco"
+    );
+
+
+    add(
+      "2026-09-24",
+      "📝 สอบ Ecology",
+      "ตามเวลาสอบ",
+      "eco",
+      "study"
+    );
+
+    add(
+      "2026-09-24",
+      "Org Chem — reactions",
+      "19:30–21:00",
+      "org"
+    );
+
+
+    add(
+      "2026-09-25",
+      "📝 สอบ Org Chem",
+      "ตามเวลาสอบ",
+      "org",
+      "study"
+    );
+
+
+    return data;
+  }
+
+
+  /* =====================================================
+     ADD CLASS WEEK
+     (แต่ละสัปดาห์: จันทร์ = Gen Gen Lab, อังคาร = Org Chem Lab
+      (ต้องอ่านมาก่อน + ทำรีพอร์ต), พฤหัส = Eco Lab
+      (ต้องอ่านมาก่อน + ทำรีพอร์ต) และวิชาสุขภาพ (Gen Ed)
+      มีการบ้านส่งหลังคลาสทุกอาทิตย์)
+  ===================================================== */
+
+  function addClassWeek(data, monday) {
+
+    function push(
+      date,
+      title,
+      time,
+      color,
+      type = "class",
+      note = ""
+    ) {
+
+      data.push({
+
+        id:
+          date +
+          "-class-" +
+          data.length,
+
+        date,
+
+        title,
+
+        time,
+
+        note,
+
+        completed: false,
+
+        color,
+
+        type
+
+      });
+
+    }
+
+
+    const sun =
+      addDaysString(monday, -1);
+
+    const tue =
+      addDaysString(monday, 1);
+
+    const wed =
+      addDaysString(monday, 2);
+
+    const thu =
+      addDaysString(monday, 3);
+
+    const fri =
+      addDaysString(monday, 4);
+
+
+    /* อาทิตย์คืนก่อน: เตรียมอ่านสำหรับ Gen Gen Lab พรุ่งนี้ */
+
+    push(
+      sun,
+      "Gen Gen Lab — อ่านเตรียมพรีเทส",
+      "20:00–21:00",
+      "lab",
+      "study"
+    );
+
+
+    /* Monday */
+
+    push(
+      monday,
+      "Org Chem I",
+      "08:00–09:00",
+      "org"
+    );
+
+    push(
+      monday,
+      "Gen Genetic",
+      "09:00–10:00",
+      "gen"
+    );
+
+    push(
+      monday,
+      "Com Prog",
+      "11:00–12:00",
+      "comp"
+    );
+
+    push(
+      monday,
+      "Gen Genetics Lab",
+      "13:00–16:00",
+      "lab"
+    );
+
+    push(
+      monday,
+      "Org Chem Lab — อ่านเตรียมพรีเทสพรุ่งนี้",
+      "19:30–20:30",
+      "org",
+      "study"
+    );
+
+
+    /* Tuesday */
+
+    push(
+      tue,
+      "Ecology",
+      "10:00–11:30",
+      "eco"
+    );
+
+    push(
+      tue,
+      "Org Chem Lab I",
+      "13:00–16:00",
+      "lab"
+    );
+
+    push(
+      tue,
+      "Org Chem Lab — ทำรีพอร์ตส่ง",
+      "16:30–18:00",
+      "org",
+      "study"
+    );
+
+    push(
+      tue,
+      "Com Prog — ฝึกเขียนโค้ดจริง (debug ไม่ให้ error)",
+      "19:30–21:00",
+      "comp",
+      "study"
+    );
+
+
+    /* Wednesday */
+
+    push(
+      wed,
+      "Org Chem I",
+      "08:00–09:00",
+      "org"
+    );
+
+    push(
+      wed,
+      "Gen Genetic",
+      "09:00–10:00",
+      "gen"
+    );
+
+    push(
+      wed,
+      "Ecology",
+      "10:00–11:00",
+      "eco"
+    );
+
+    push(
+      wed,
+      "Com Prog",
+      "11:00–12:00",
+      "comp"
+    );
+
+    push(
+      wed,
+      "Eco Lab — อ่านเตรียมพรีเทสพรุ่งนี้",
+      "19:30–20:30",
+      "lab",
+      "study"
+    );
+
+
+    /* Thursday */
+
+    push(
+      thu,
+      "สุขภาพ (Gen Ed)",
+      "09:00–10:00",
+      "gened"
+    );
+
+    push(
+      thu,
+      "ส่งการบ้านสุขภาพ (หลังคลาส)",
+      "10:00–10:15",
+      "gened",
+      "study"
+    );
+
+    push(
+      thu,
+      "Ecology Lab",
+      "13:00–16:00",
+      "lab"
+    );
+
+    push(
+      thu,
+      "Eco Lab — ทำรีพอร์ตส่ง",
+      "16:30–18:00",
+      "lab",
+      "study"
+    );
+
+
+    /* Friday */
+
+    push(
+      fri,
+      "Org Chem I",
+      "08:00–09:00",
+      "org"
+    );
+
+    push(
+      fri,
+      "Gen Genetic",
+      "09:00–10:00",
+      "gen"
+    );
+
+    push(
+      fri,
+      "Ecology",
+      "10:00–11:00",
+      "eco"
+    );
+
+    push(
+      fri,
+      "Com Prog",
+      "11:00–12:00",
+      "comp"
+    );
+
+    push(
+      fri,
+      "Org Chem — ฝึกเขียนตอบคำถาม (จุดอ่อน)",
+      "19:30–21:00",
+      "org",
+      "study"
+    );
+
+  }
+
+
+  function addDaysString(
+    dateString,
+    days
+  ) {
+
+    const d =
+      parseLocalDate(
+        dateString
+      );
+
+    d.setDate(
+      d.getDate() + days
+    );
+
+    return formatDate(d);
+  }
+
+
+  /* =====================================================
+     LOAD DATA  (persistent storage instead of Google Sheets)
+  ===================================================== */
+
+  async function loadData() {
+
+    showLoading();
+
+    try {
+
+      const raw =
+        localStorage.getItem(
+          STORAGE_KEY
+        );
+
+      if (raw) {
+
+        const parsed =
+          JSON.parse(raw);
+
+        tasks =
+          Array.isArray(parsed)
+            ? parsed.map(normalizeTask)
+            : [];
+
+      } else {
+
+        /*
+          ยังไม่เคยมีข้อมูล
+          ให้สร้างตารางเริ่มต้น แล้วบันทึกทันที
+        */
+
+        tasks =
+          createInitialTasks();
+
+        await saveToServer(false);
+
+      }
+
+      render();
+
+    } catch (error) {
+
+      alert(
+        "โหลดข้อมูลไม่สำเร็จ\n\n" +
+        error.message
+      );
+
+    } finally {
+
+      hideLoading();
+
+    }
+
+  }
+
+
+  function normalizeTask(item) {
+
+    return {
+
+      id:
+        String(
+          item.id ||
+          Date.now() +
+          Math.random()
+        ),
+
+      date:
+        item.date || "",
+
+      title:
+        item.title || "",
+
+      time:
+        item.time || "",
+
+      note:
+        item.note || "",
+
+      completed:
+        item.completed === true,
+
+      color:
+        item.color || "other",
+
+      type:
+        item.type || "study"
+
+    };
+
+  }
+
+
+  /* =====================================================
+     SAVE  (persistent storage instead of Google Sheets)
+  ===================================================== */
+
+  async function saveToServer(
+    showMessage = true
+  ) {
+
+    if (showMessage) {
+      showLoading();
+    }
+
+    try {
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(tasks)
+      );
+
+      if (showMessage) {
+
+        showToast(
+          "บันทึกแล้ว ✓"
+        );
+
+      }
+
+    } catch (error) {
+
+      alert(
+        "บันทึกไม่สำเร็จ\n\n" +
+        error.message
+      );
+
+    } finally {
+
+      if (showMessage) {
+        hideLoading();
+      }
+
+    }
+
+  }
+
+
+  /* =====================================================
+     RENDER
+  ===================================================== */
+
+  function render() {
+
+    renderCalendar();
+
+    renderCountdown();
+
+    if (selectedDate) {
+      renderDayDetail(
+        selectedDate
+      );
+    }
+
+  }
+
+
+  /* =====================================================
+     CALENDAR
+  ===================================================== */
+
+  function renderCalendar() {
+
+    const year =
+      currentMonth.getFullYear();
+
+    const month =
+      currentMonth.getMonth();
+
+
+    const monthNames = [
+
+      "มกราคม",
+      "กุมภาพันธ์",
+      "มีนาคม",
+      "เมษายน",
+      "พฤษภาคม",
+      "มิถุนายน",
+      "กรกฎาคม",
+      "สิงหาคม",
+      "กันยายน",
+      "ตุลาคม",
+      "พฤศจิกายน",
+      "ธันวาคม"
+
+    ];
+
+
+    document
+      .getElementById(
+        "monthTitle"
+      )
+      .textContent =
+        monthNames[month] +
+        " " +
+        (year + 543);
+
+
+    const grid =
+      document.getElementById(
+        "calendarGrid"
+      );
+
+    grid.innerHTML = "";
+
+
+    const firstDay =
+      new Date(
+        year,
+        month,
+        1
+      ).getDay();
+
+
+    const daysInMonth =
+      new Date(
+        year,
+        month + 1,
+        0
+      ).getDate();
+
+
+    const previousDays =
+      new Date(
+        year,
+        month,
+        0
+      ).getDate();
+
+
+    const totalCells =
+      Math.ceil(
+        (
+          firstDay +
+          daysInMonth
+        ) / 7
+      ) * 7;
+
+
+    for (
+      let i = 0;
+      i < totalCells;
+      i++
+    ) {
+
+      let date;
+      let dayNumber;
+      let otherMonth = false;
+
+
+      if (
+        i < firstDay
+      ) {
+
+        dayNumber =
+          previousDays -
+          firstDay +
+          i +
+          1;
+
+        date =
+          new Date(
+            year,
+            month - 1,
+            dayNumber
+          );
+
+        otherMonth = true;
+
+      } else if (
+        i >=
+        firstDay +
+        daysInMonth
+      ) {
+
+        dayNumber =
+          i -
+          (
+            firstDay +
+            daysInMonth
+          ) +
+          1;
+
+        date =
+          new Date(
+            year,
+            month + 1,
+            dayNumber
+          );
+
+        otherMonth = true;
+
+      } else {
+
+        dayNumber =
+          i -
+          firstDay +
+          1;
+
+        date =
+          new Date(
+            year,
+            month,
+            dayNumber
+          );
+
+      }
+
+
+      const dateString =
+        formatDate(
+          date
+        );
+
+
+      const day =
+        document.createElement(
+          "div"
+        );
+
+      day.className =
+        "day" +
+        (
+          otherMonth
+            ? " other-month"
+            : ""
+        );
+
+
+      if (
+        dateString ===
+        formatDate(
+          new Date()
+        )
+      ) {
+
+        day.classList.add(
+          "today"
+        );
+
+      }
+
+
+      day.onclick =
+        function() {
+
+          selectedDate =
+            dateString;
+
+          renderDayDetail(
+            dateString
+          );
+
+        };
+
+
+      const number =
+        document.createElement(
+          "div"
+        );
+
+      number.className =
+        "day-number";
+
+      number.textContent =
+        dayNumber;
+
+      day.appendChild(
+        number
+      );
+
+
+      const dayTasks =
+        tasks
+          .filter(
+            t =>
+              t.date ===
+              dateString
+          )
+          .sort(
+            sortTasks
+          );
+
+
+      dayTasks.forEach(
+        task => {
+
+          day.appendChild(
+            createTaskElement(
+              task
+            )
+          );
+
+        }
+      );
+
+
+      grid.appendChild(
+        day
+      );
+
+    }
+
+  }
+
+
+  /* =====================================================
+     TASK ELEMENT
+  ===================================================== */
+
+  function createTaskElement(
+    task
+  ) {
+
+    const card =
+      document.createElement(
+        "div"
+      );
+
+
+    card.className =
+      "task " +
+      "color-" +
+      task.color;
+
+
+    if (
+      task.type ===
+      "study"
+    ) {
+
+      card.classList.add(
+        "study"
+      );
+
+    }
+
+
+    if (
+      task.completed
+    ) {
+
+      card.classList.add(
+        "completed"
+      );
+
+    }
+
+
+    if (
+      isOverdue(task)
+    ) {
+
+      card.classList.add(
+        "overdue"
+      );
+
+    }
+
+
+    card.onclick =
+      function(event) {
+
+        /*
+          ถ้ากด checkbox
+          อย่าเปิดหน้าแก้ไข
+        */
+
+        if (
+          event.target.classList.contains(
+            "check"
+          )
+        ) {
+
+          return;
+
+        }
+
+
+        openEditModal(
+          task.id
+        );
+
+      };
+
+
+    const row =
+      document.createElement(
+        "div"
+      );
+
+    row.className =
+      "task-row";
+
+
+    const checkbox =
+      document.createElement(
+        "input"
+      );
+
+    checkbox.type =
+      "checkbox";
+
+    checkbox.className =
+      "check";
+
+    checkbox.checked =
+      task.completed;
+
+
+    checkbox.onclick =
+      function(event) {
+
+        event.stopPropagation();
+
+        toggleComplete(
+          task.id
+        );
+
+      };
+
+
+    const info =
+      document.createElement(
+        "div"
+      );
+
+    info.className =
+      "task-info";
+
+
+    const time =
+      document.createElement(
+        "div"
+      );
+
+    time.className =
+      "task-time";
+
+    time.textContent =
+      task.time;
+
+
+    const title =
+      document.createElement(
+        "div"
+      );
+
+    title.className =
+      "task-title";
+
+    title.textContent =
+      task.title;
+
+
+    info.appendChild(
+      time
+    );
+
+    info.appendChild(
+      title
+    );
+
+
+    if (
+      task.note
+    ) {
+
+      const note =
+        document.createElement(
+          "div"
+        );
+
+      note.className =
+        "task-note";
+
+      note.textContent =
+        "📝 " +
+        task.note;
+
+      info.appendChild(
+        note
+      );
+
+    }
+
+
+    if (
+      task.type ===
+      "class"
+    ) {
+
+      const label =
+        document.createElement(
+          "span"
+        );
+
+      label.className =
+        "class-label";
+
+      label.textContent =
+        "ตารางเรียน";
+
+      info.appendChild(
+        label
+      );
+
+    }
+
+
+    row.appendChild(
+      checkbox
+    );
+
+    row.appendChild(
+      info
+    );
+
+    card.appendChild(
+      row
+    );
+
+
+    return card;
+
+  }
+
+
+  /* =====================================================
+     COMPLETE
+  ===================================================== */
+
+  function toggleComplete(
+    id
+  ) {
+
+    const task =
+      tasks.find(
+        t =>
+          String(t.id) ===
+          String(id)
+      );
+
+
+    if (!task) {
+      return;
+    }
+
+
+    task.completed =
+      !task.completed;
+
+
+    render();
+
+    saveToServer(false);
+
+  }
+
+
+  /* =====================================================
+     OVERDUE
+  ===================================================== */
+
+  function isOverdue(
+    task
+  ) {
+
+    /*
+      ตารางเรียนไม่กลายเป็นแดง
+    */
+
+    if (
+      task.type !==
+      "study"
+    ) {
+
+      return false;
+
+    }
+
+
+    if (
+      task.completed
+    ) {
+
+      return false;
+
+    }
+
+
+    const today =
+      new Date();
+
+
+    const taskDate =
+      parseLocalDate(
+        task.date
+      );
+
+
+    /*
+      ถ้าเป็นวันก่อนวันนี้
+    */
+
+    if (
+      taskDate <
+      new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      )
+    ) {
+
+      return true;
+
+    }
+
+
+    /*
+      ถ้าวันนี้
+      เช็กเวลาสิ้นสุด
+    */
+
+    if (
+      taskDate.getTime() ===
+      new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+      ).getTime()
+    ) {
+
+      const endMinutes =
+        getEndMinutes(
+          task.time
+        );
+
+
+      if (
+        endMinutes !== null
+      ) {
+
+        const nowMinutes =
+          today.getHours() *
+          60 +
+          today.getMinutes();
+
+
+        if (
+          nowMinutes >
+          endMinutes
+        ) {
+
+          return true;
+
+        }
+
+      }
+
+    }
+
+
+    return false;
+
+  }
+
+
+  function getEndMinutes(
+    time
+  ) {
+
+    if (!time) {
+      return null;
+    }
+
+
+    const match =
+      String(time).match(
+        /(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/
+      );
+
+
+    if (!match) {
+      return null;
+    }
+
+
+    return (
+      Number(match[3]) *
+      60 +
+      Number(match[4])
+    );
+
+  }
+
+
+  /* =====================================================
+     DAY DETAIL
+  ===================================================== */
+
+  function renderDayDetail(
+    date
+  ) {
+
+    const box =
+      document.getElementById(
+        "dayDetail"
+      );
+
+
+    box.style.display =
+      "block";
+
+
+    const dateObj =
+      parseLocalDate(
+        date
+      );
+
+
+    const dayNames = [
+
+      "อาทิตย์",
+      "จันทร์",
+      "อังคาร",
+      "พุธ",
+      "พฤหัสบดี",
+      "ศุกร์",
+      "เสาร์"
+
+    ];
+
+
+    const tasksToday =
+      tasks
+        .filter(
+          t =>
+            t.date === date
+        )
+        .sort(
+          sortTasks
+        );
+
+
+    box.innerHTML = `
+
+      <div class="day-detail-header">
+
+        <div class="day-detail-title">
+          ${dayNames[dateObj.getDay()]}
+          ${dateObj.getDate()}
+          /
+          ${dateObj.getMonth() + 1}
+          /
+          ${dateObj.getFullYear() + 543}
+        </div>
+
+        <button
+          class="btn btn-save"
+          onclick="openAddModal('${date}')">
+          ＋ เพิ่มงานวันนี้
+        </button>
+
+      </div>
+
+      <div>
+
+        ${
+          tasksToday.length === 0
+          ? `
+            <div style="
+              padding:20px;
+              text-align:center;
+              color:#8a91a0;">
+              วันนี้ยังไม่มีงาน
+            </div>
+          `
+          :
+          tasksToday
+            .map(
+              task => `
+
+                <div class="detail-item">
+
+                  <input
+                    type="checkbox"
+                    class="check"
+                    ${
+                      task.completed
+                        ? "checked"
+                        : ""
+                    }
+                    onclick="toggleComplete('${escapeAttr(task.id)}')">
+
+                  <div>
+
+                    <div style="
+                      font-size:12px;
+                      color:#777;
+                      font-weight:700;">
+                      ${escapeHtml(task.time)}
+                    </div>
+
+                    <div style="
+                      font-weight:800;">
+                      ${escapeHtml(task.title)}
+                    </div>
+
+                    ${
+                      task.note
+                      ?
+                      `
+                        <div style="
+                          font-size:12px;
+                          color:#777;
+                          margin-top:3px;">
+                          📝
+                          ${escapeHtml(task.note)}
+                        </div>
+                      `
+                      :
+                      ""
+                    }
+
+                  </div>
+
+                  <button
+                    onclick="openEditModal('${escapeAttr(task.id)}')">
+                    ✏️ แก้ไข
+                  </button>
+
+                </div>
+
+              `
+            )
+            .join("")
+        }
+
+      </div>
+    `;
+
+  }
+
+
+  /* =====================================================
+     MODAL
+  ===================================================== */
+
+  function openAddModal(
+    date = null
+  ) {
+
+    editingId =
+      null;
+
+
+    document
+      .getElementById(
+        "modalTitle"
+      )
+      .textContent =
+        "เพิ่มงาน";
+
+
+    document
+      .getElementById(
+        "inputTitle"
+      )
+      .value = "";
+
+
+    document
+      .getElementById(
+        "inputDate"
+      )
+      .value =
+        date ||
+        selectedDate ||
+        formatDate(
+          new Date()
+        );
+
+
+    document
+      .getElementById(
+        "inputTime"
+      )
+      .value = "";
+
+
+    document
+      .getElementById(
+        "inputType"
+      )
+      .value =
+        "study";
+
+
+    document
+      .getElementById(
+        "inputColor"
+      )
+      .value =
+        "other";
+
+
+    document
+      .getElementById(
+        "inputNote"
+      )
+      .value = "";
+
+
+    document
+      .getElementById(
+        "deleteBtn"
+      )
+      .style.display =
+        "none";
+
+
+    document
+      .getElementById(
+        "modalBackdrop"
+      )
+      .classList.add(
+        "show"
+      );
+
+  }
+
+
+  function openEditModal(
+    id
+  ) {
+
+    const task =
+      tasks.find(
+        t =>
+          String(t.id) ===
+          String(id)
+      );
+
+
+    if (!task) {
+      return;
+    }
+
+
+    editingId =
+      task.id;
+
+
+    document
+      .getElementById(
+        "modalTitle"
+      )
+      .textContent =
+        "แก้ไขงาน";
+
+
+    document
+      .getElementById(
+        "inputTitle"
+      )
+      .value =
+        task.title;
+
+
+    document
+      .getElementById(
+        "inputDate"
+      )
+      .value =
+        task.date;
+
+
+    document
+      .getElementById(
+        "inputTime"
+      )
+      .value =
+        task.time;
+
+
+    document
+      .getElementById(
+        "inputType"
+      )
+      .value =
+        task.type;
+
+
+    document
+      .getElementById(
+        "inputColor"
+      )
+      .value =
+        task.color;
+
+
+    document
+      .getElementById(
+        "inputNote"
+      )
+      .value =
+        task.note;
+
+
+    document
+      .getElementById(
+        "deleteBtn"
+      )
+      .style.display =
+        "block";
+
+
+    document
+      .getElementById(
+        "modalBackdrop"
+      )
+      .classList.add(
+        "show"
+      );
+
+  }
+
+
+  function closeModal() {
+
+    document
+      .getElementById(
+        "modalBackdrop"
+      )
+      .classList.remove(
+        "show"
+      );
+
+  }
+
+
+  /* =====================================================
+     SAVE MODAL
+  ===================================================== */
+
+  function saveCurrentTask() {
+
+    const title =
+      document
+        .getElementById(
+          "inputTitle"
+        )
+        .value
+        .trim();
+
+
+    const date =
+      document
+        .getElementById(
+          "inputDate"
+        )
+        .value;
+
+
+    const time =
+      document
+        .getElementById(
+          "inputTime"
+        )
+        .value
+        .trim();
+
+
+    const type =
+      document
+        .getElementById(
+          "inputType"
+        )
+        .value;
+
+
+    const color =
+      document
+        .getElementById(
+          "inputColor"
+        )
+        .value;
+
+
+    const note =
+      document
+        .getElementById(
+          "inputNote"
+        )
+        .value
+        .trim();
+
+
+    if (!title) {
+
+      alert(
+        "ใส่ชื่องานก่อนนะแม่ 🥹"
+      );
+
+      return;
+
+    }
+
+
+    if (!date) {
+
+      alert(
+        "เลือกวันที่ก่อนน้า"
+      );
+
+      return;
+
+    }
+
+
+    if (
+      editingId === null
+    ) {
+
+      tasks.push({
+
+        id:
+          "task-" +
+          Date.now() +
+          "-" +
+          Math.random(),
+
+        date,
+
+        title,
+
+        time,
+
+        note,
+
+        completed: false,
+
+        color,
+
+        type
+
+      });
+
+    } else {
+
+      const task =
+        tasks.find(
+          t =>
+            String(t.id) ===
+            String(editingId)
+        );
+
+
+      if (task) {
+
+        task.date =
+          date;
+
+        task.title =
+          title;
+
+        task.time =
+          time;
+
+        task.note =
+          note;
+
+        task.color =
+          color;
+
+        task.type =
+          type;
+
+      }
+
+    }
+
+
+    closeModal();
+
+    selectedDate =
+      date;
+
+
+    currentMonth =
+      new Date(
+        parseLocalDate(
+          date
+        ).getFullYear(),
+        parseLocalDate(
+          date
+        ).getMonth(),
+        1
+      );
+
+
+    render();
+
+    saveToServer();
+
+  }
+
+
+  /* =====================================================
+     DELETE
+  ===================================================== */
+
+  function deleteCurrentTask() {
+
+    if (
+      editingId === null
+    ) {
+
+      return;
+
+    }
+
+
+    const ok =
+      confirm(
+        "ต้องการลบงานนี้ใช่ไหม?"
+      );
+
+
+    if (!ok) {
+      return;
+    }
+
+
+    tasks =
+      tasks.filter(
+        t =>
+          String(t.id) !==
+          String(editingId)
+      );
+
+
+    closeModal();
+
+    render();
+
+    saveToServer();
+
+  }
+
+
+  /* =====================================================
+     COUNTDOWN
+  ===================================================== */
+
+  function renderCountdown() {
+
+    const container =
+      document.getElementById(
+        "countdownList"
+      );
+
+
+    const today =
+      new Date();
+
+
+    container.innerHTML =
+      "";
+
+
+    exams.forEach(
+      exam => {
+
+        const examDate =
+          parseLocalDate(
+            exam.date
+          );
+
+
+        const todayStart =
+          new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate()
+          );
+
+
+        const diff =
+          Math.ceil(
+            (
+              examDate -
+              todayStart
+            ) /
+            (
+              1000 *
+              60 *
+              60 *
+              24
+            )
+          );
+
+
+        let text;
+
+
+        if (
+          diff < 0
+        ) {
+
+          text =
+            "สอบแล้ว ✓";
+
+        } else if (
+          diff === 0
+        ) {
+
+          text =
+            "สอบวันนี้ 🔥";
+
+        } else if (
+          diff === 1
+        ) {
+
+          text =
+            "พรุ่งนี้!";
+
+        } else {
+
+          text =
+            "อีก " +
+            diff +
+            " วัน";
+
+        }
+
+
+        const card =
+          document.createElement(
+            "div"
+          );
+
+
+        card.className =
+          "countdown-card";
+
+
+        if (
+          diff >= 0 &&
+          diff <= 3
+        ) {
+
+          card.classList.add(
+            "exam-soon"
+          );
+
+        }
+
+
+        card.innerHTML = `
+
+          <div class="countdown-date">
+            ${formatThaiDate(exam.date)}
+          </div>
+
+          <div class="countdown-name">
+            ${escapeHtml(exam.name)}
+          </div>
+
+          <div class="countdown-number">
+            ${text}
+          </div>
+
+        `;
+
+
+        container.appendChild(
+          card
+        );
+
+      }
+    );
+
+  }
+
+
+  /* =====================================================
+     NAVIGATION
+  ===================================================== */
+
+  function changeMonth(
+    amount
+  ) {
+
+    currentMonth =
+      new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() +
+        amount,
+        1
+      );
+
+
+    render();
+
+  }
+
+
+  function goToday() {
+
+    const now =
+      new Date();
+
+
+    currentMonth =
+      new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+      );
+
+
+    selectedDate =
+      formatDate(
+        now
+      );
+
+
+    render();
+
+    setTimeout(
+      function() {
+
+        const detail =
+          document.getElementById(
+            "dayDetail"
+          );
+
+        if (detail) {
+
+          detail.scrollIntoView({
+            behavior: "smooth"
+          });
+
+        }
+
+      },
+      100
+    );
+
+  }
+
+
+  /* =====================================================
+     SORT
+  ===================================================== */
+
+  function sortTasks(
+    a,
+    b
+  ) {
+
+    return (
+      getStartMinutes(a.time) -
+      getStartMinutes(b.time)
+    );
+
+  }
+
+
+  function getStartMinutes(
+    time
+  ) {
+
+    if (!time) {
+      return 9999;
+    }
+
+
+    const match =
+      String(time).match(
+        /(\d{1,2}):(\d{2})/
+      );
+
+
+    if (!match) {
+      return 9999;
+    }
+
+
+    return (
+      Number(match[1]) *
+      60 +
+      Number(match[2])
+    );
+
+  }
+
+
+  /* =====================================================
+     DATE
+  ===================================================== */
+
+  function parseLocalDate(
+    value
+  ) {
+
+    const parts =
+      String(value)
+        .split("-")
+        .map(Number);
+
+
+    return new Date(
+      parts[0],
+      parts[1] - 1,
+      parts[2]
+    );
+
+  }
+
+
+  function formatDate(
+    date
+  ) {
+
+    const y =
+      date.getFullYear();
+
+
+    const m =
+      String(
+        date.getMonth() + 1
+      ).padStart(
+        2,
+        "0"
+      );
+
+
+    const d =
+      String(
+        date.getDate()
+      ).padStart(
+        2,
+        "0"
+      );
+
+
+    return (
+      y +
+      "-" +
+      m +
+      "-" +
+      d
+    );
+
+  }
+
+
+  function formatThaiDate(
+    date
+  ) {
+
+    const d =
+      parseLocalDate(
+        date
+      );
+
+
+    const months = [
+
+      "ม.ค.",
+      "ก.พ.",
+      "มี.ค.",
+      "เม.ย.",
+      "พ.ค.",
+      "มิ.ย.",
+      "ก.ค.",
+      "ส.ค.",
+      "ก.ย.",
+      "ต.ค.",
+      "พ.ย.",
+      "ธ.ค."
+
+    ];
+
+
+    return (
+      d.getDate() +
+      " " +
+      months[d.getMonth()] +
+      " " +
+      (d.getFullYear() + 543)
+    );
+
+  }
+
+
+  /* =====================================================
+     ESCAPE
+  ===================================================== */
+
+  function escapeHtml(
+    value
+  ) {
+
+    return String(
+      value || ""
+    )
+      .replace(
+        /&/g,
+        "&amp;"
+      )
+      .replace(
+        /</g,
+        "&lt;"
+      )
+      .replace(
+        />/g,
+        "&gt;"
+      )
+      .replace(
+        /"/g,
+        "&quot;"
+      )
+      .replace(
+        /'/g,
+        "&#039;"
+      );
+
+  }
+
+
+  function escapeAttr(
+    value
+  ) {
+
+    return escapeHtml(
+      value
+    );
+
+  }
+
+
+  /* =====================================================
+     LOADING
+  ===================================================== */
+
+  function showLoading() {
+
+    document
+      .getElementById(
+        "loading"
+      )
+      .classList.add(
+        "show"
+      );
+
+  }
+
+
+  function hideLoading() {
+
+    document
+      .getElementById(
+        "loading"
+      )
+      .classList.remove(
+        "show"
+      );
+
+  }
+
+
+  /* =====================================================
+     TOAST
+  ===================================================== */
+
+  let toastTimer;
+
+
+  function showToast(
+    message
+  ) {
+
+    const toast =
+      document.getElementById(
+        "toast"
+      );
+
+
+    toast.textContent =
+      message;
+
+
+    toast.classList.add(
+      "show"
+    );
+
+
+    clearTimeout(
+      toastTimer
+    );
+
+
+    toastTimer =
+      setTimeout(
+        function() {
+
+          toast.classList.remove(
+            "show"
+          );
+
+        },
+        1800
+      );
+
+  }
+
+
+  /* =====================================================
+     CLICK OUTSIDE MODAL
+  ===================================================== */
+
+  document
+    .getElementById(
+      "modalBackdrop"
+    )
+    .addEventListener(
+      "click",
+      function(event) {
+
+        if (
+          event.target ===
+          this
+        ) {
+
+          closeModal();
+
+        }
+
+      }
+    );
+
+
+  /* =====================================================
+     START
+  ===================================================== */
+
+  loadData();
+
+
+  /* อัปเดต countdown ทุก 1 นาที */
+
+  setInterval(
+    renderCountdown,
+    60000
+  );
+
+
+</script>
+
+</body>
+</html>
